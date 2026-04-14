@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Isabelle & Leonardo</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Quicksand:wght@300;400;500;600;700&family=Dancing+Script:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #D4A574;
+    --gold-light: #E8C9A0;
+    --gold-dark: #B8875A;
+    --cream: #FFF8F0;
+    --cream-dark: #F5E6D3;
+    --rose: #E8A0B4;
+    --rose-dark: #D4728A;
+    --green: #7CB890;
+    --green-dark: #5A9A70;
+    --text: #3A2E28;
+    --text-light: #6B5D54;
+    --white: #FFFFFF;
+    --shadow: rgba(58, 46, 40, 0.12);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Quicksand', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* ========== PARTICLES ========== */
+  .particles {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  .particle {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0;
+    animation: floatUp 6s ease-in infinite;
+  }
+
+  @keyframes floatUp {
+    0% { opacity: 0; transform: translateY(100vh) scale(0); }
+    20% { opacity: 0.6; }
+    80% { opacity: 0.3; }
+    100% { opacity: 0; transform: translateY(-20vh) scale(1); }
+  }
+
+  /* ========== SCREENS ========== */
+  .screen {
+    display: none;
+    min-height: 100vh;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    position: relative;
+    z-index: 1;
+    animation: fadeInScreen 0.8s ease-out;
+  }
+
+  .screen.active { display: flex; }
+
+  @keyframes fadeInScreen {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ========== ENVELOPE SCREEN ========== */
+  .envelope-wrapper {
+    perspective: 1000px;
+    cursor: pointer;
+    position: relative;
+  }
+
+  .envelope {
+    width: 320px;
+    height: 220px;
+    position: relative;
+    transition: transform 0.3s ease;
+  }
+
+  .envelope:hover { transform: scale(1.05); }
+
+  .envelope-body {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, var(--gold-light), var(--gold));
+    border-radius: 8px;
+    box-shadow: 0 15px 40px var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .envelope-body::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: linear-gradient(135deg, transparent 30%, rgba(255,255,255,0.15) 50%, transparent 70%);
+  }
+
+  .envelope-flap {
+    width: 100%;
+    height: 120px;
+    position: absolute;
+    top: 0; left: 0;
+    background: linear-gradient(180deg, var(--gold-dark), var(--gold));
+    clip-path: polygon(0 0, 50% 100%, 100% 0);
+    transform-origin: top center;
+    transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 2;
+  }
+
+  .envelope.opening .envelope-flap {
+    transform: rotateX(180deg);
+  }
+
+  .envelope-seal {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 60px;
+    height: 60px;
+    background: var(--rose);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 3;
+    box-shadow: 0 4px 15px rgba(212, 114, 138, 0.4);
+    transition: opacity 0.3s ease;
+  }
+
+  .envelope.opening .envelope-seal { opacity: 0; }
+
+  .envelope-seal span {
+    font-family: 'Dancing Script', cursive;
+    color: white;
+    font-size: 1.4rem;
+    font-weight: 700;
+  }
+
+  .envelope-hint {
+    margin-top: 2rem;
+    font-size: 0.9rem;
+    color: var(--text-light);
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+  }
+
+  .pre-envelope-text {
+    text-align: center;
+    margin-bottom: 2.5rem;
+  }
+
+  .pre-envelope-text h1 {
+    font-family: 'Dancing Script', cursive;
+    font-size: 2rem;
+    color: var(--gold-dark);
+    margin-bottom: 0.5rem;
+  }
+
+  .pre-envelope-text p {
+    font-size: 0.95rem;
+    color: var(--text-light);
+    font-style: italic;
+  }
+
+  /* ========== STORY SCREENS ========== */
+  .story-card {
+    background: var(--white);
+    border-radius: 24px;
+    padding: 3rem 2.5rem;
+    max-width: 420px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 20px 60px var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .story-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 4px;
+    background: linear-gradient(90deg, var(--rose), var(--gold), var(--green));
+  }
+
+  .story-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    color: var(--text);
+    margin-bottom: 1rem;
+    line-height: 1.3;
+  }
+
+  .story-subtitle {
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.5rem;
+    color: var(--gold-dark);
+    margin-bottom: 1.5rem;
+  }
+
+  .story-text {
+    font-size: 1rem;
+    color: var(--text-light);
+    line-height: 1.7;
+    margin-bottom: 2rem;
+  }
+
+  .avatar-circle {
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    margin: 0 auto 1.5rem;
+    border: 4px solid var(--gold-light);
+    overflow: hidden;
+    box-shadow: 0 8px 25px var(--shadow);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 4rem;
+    background: linear-gradient(135deg, var(--cream), var(--cream-dark));
+  }
+
+  .avatar-couple {
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    margin: 0 auto 1.5rem;
+    border: 4px solid var(--rose);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    gap: 0.3rem;
+    background: linear-gradient(135deg, var(--cream), var(--cream-dark));
+    box-shadow: 0 8px 25px var(--shadow);
+  }
+
+  /* ========== BUTTONS ========== */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1rem 2.5rem;
+    border: none;
+    border-radius: 50px;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--rose), var(--rose-dark));
+    color: white;
+    box-shadow: 0 6px 20px rgba(212, 114, 138, 0.35);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(212, 114, 138, 0.45);
+  }
+
+  .btn-gold {
+    background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+    color: white;
+    box-shadow: 0 6px 20px rgba(184, 135, 90, 0.35);
+  }
+
+  .btn-gold:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(184, 135, 90, 0.45);
+  }
+
+  .btn-green {
+    background: linear-gradient(135deg, var(--green), var(--green-dark));
+    color: white;
+    box-shadow: 0 6px 20px rgba(90, 154, 112, 0.35);
+  }
+
+  .btn-green:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(90, 154, 112, 0.45);
+  }
+
+  /* ========== HOUSE SCREEN ========== */
+  .house-scene {
+    position: relative;
+    width: 100%;
+    max-width: 500px;
+    margin: 0 auto;
+  }
+
+  .house-svg {
+    width: 100%;
+    filter: drop-shadow(0 10px 30px var(--shadow));
+  }
+
+  .room-btn {
+    position: absolute;
+    border: none;
+    background: rgba(255,255,255,0.85);
+    backdrop-filter: blur(8px);
+    border-radius: 14px;
+    padding: 0.7rem 1rem;
+    cursor: pointer;
+    font-family: 'Quicksand', sans-serif;
+    font-weight: 600;
+    font-size: 0.8rem;
+    color: var(--text);
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px var(--shadow);
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    animation: gentleBounce 3s ease-in-out infinite;
+    white-space: nowrap;
+  }
+
+  .room-btn:hover {
+    transform: scale(1.1);
+    background: white;
+    box-shadow: 0 8px 25px var(--shadow);
+  }
+
+  .room-btn .room-icon { font-size: 1.2rem; }
+
+  @keyframes gentleBounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+  }
+
+  .room-btn:nth-child(2) { animation-delay: 0.5s; }
+  .room-btn:nth-child(3) { animation-delay: 1s; }
+  .room-btn:nth-child(4) { animation-delay: 1.5s; }
+  .room-btn:nth-child(5) { animation-delay: 2s; }
+
+  /* Room button positions */
+  .room-kitchen   { top: 52%; left: 5%; }
+  .room-bedroom   { top: 52%; right: 5%; }
+  .room-bathroom  { top: 75%; left: 5%; }
+  .room-living    { top: 75%; right: 5%; }
+  .room-laundry   { top: 35%; left: 50%; transform: translateX(-50%); }
+
+  .house-title {
+    text-align: center;
+    margin-bottom: 1.5rem;
+  }
+
+  .house-title h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    color: var(--text);
+    margin-bottom: 0.5rem;
+  }
+
+  .house-title p {
+    font-size: 0.9rem;
+    color: var(--text-light);
+    font-style: italic;
+  }
+
+  /* ========== HAPPINESS BAR ========== */
+  .happiness-container {
+    width: 100%;
+    max-width: 500px;
+    margin: 1.5rem auto;
+    text-align: center;
+  }
+
+  .happiness-label {
+    font-family: 'Quicksand', sans-serif;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--text-light);
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+  }
+
+  .happiness-bar-outer {
+    width: 100%;
+    height: 24px;
+    background: var(--cream-dark);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: inset 0 2px 6px rgba(0,0,0,0.08);
+    position: relative;
+  }
+
+  .happiness-bar-inner {
+    height: 100%;
+    width: 5%;
+    background: linear-gradient(90deg, var(--rose), var(--gold), var(--green));
+    border-radius: 12px;
+    transition: width 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+    position: relative;
+  }
+
+  .happiness-bar-inner::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: linear-gradient(180deg, rgba(255,255,255,0.3) 0%, transparent 60%);
+    border-radius: 12px;
+  }
+
+  .happiness-faces {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 0.3rem;
+    font-size: 1.2rem;
+    padding: 0 0.2rem;
+  }
+
+  .couple-reaction {
+    font-size: 2.5rem;
+    margin-top: 0.5rem;
+    transition: all 0.5s ease;
+    animation: none;
+  }
+
+  .couple-reaction.celebrating {
+    animation: celebrate 0.6s ease;
+  }
+
+  @keyframes celebrate {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.3) rotate(5deg); }
+    100% { transform: scale(1); }
+  }
+
+  /* ========== GIFT ITEMS SCREEN ========== */
+  .gifts-screen {
+    padding: 1.5rem;
+  }
+
+  .gifts-header {
+    text-align: center;
+    margin-bottom: 1.5rem;
+  }
+
+  .gifts-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    color: var(--text);
+    margin-bottom: 0.3rem;
+  }
+
+  .gifts-header p {
+    font-size: 0.85rem;
+    color: var(--text-light);
+  }
+
+  .gifts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 1rem;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .gift-card {
+    background: var(--white);
+    border-radius: 16px;
+    padding: 1.2rem 0.8rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px var(--shadow);
+    border: 2px solid transparent;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .gift-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 25px var(--shadow);
+    border-color: var(--gold-light);
+  }
+
+  .gift-card.selected {
+    border-color: var(--green);
+    background: linear-gradient(135deg, #f0faf3, white);
+  }
+
+  .gift-card.selected::after {
+    content: '✓';
+    position: absolute;
+    top: 6px; right: 8px;
+    width: 22px; height: 22px;
+    background: var(--green);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    font-weight: 700;
+  }
+
+  .gift-icon {
+    font-size: 2.5rem;
+    margin-bottom: 0.5rem;
+    display: block;
+    transition: transform 0.3s ease;
+  }
+
+  .gift-card:hover .gift-icon { transform: scale(1.15) rotate(-5deg); }
+
+  .gift-card.selected .gift-icon {
+    animation: giftPop 0.5s ease;
+  }
+
+  @keyframes giftPop {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.4) rotate(10deg); }
+    70% { transform: scale(0.9); }
+    100% { transform: scale(1); }
+  }
+
+  .gift-name {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .gifts-footer {
+    text-align: center;
+    margin-top: 2rem;
+  }
+
+  .back-btn {
+    background: none;
+    border: none;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 0.85rem;
+    color: var(--text-light);
+    cursor: pointer;
+    margin-top: 1rem;
+    padding: 0.5rem 1rem;
+    transition: color 0.3s ease;
+  }
+
+  .back-btn:hover { color: var(--text); }
+
+  /* ========== FINAL SCREEN ========== */
+  .final-card {
+    background: var(--white);
+    border-radius: 24px;
+    padding: 3rem 2.5rem;
+    max-width: 420px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 20px 60px var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .final-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 4px;
+    background: linear-gradient(90deg, var(--green), var(--gold), var(--rose));
+  }
+
+  .confetti-container {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 100;
+    overflow: hidden;
+  }
+
+  .confetti {
+    position: absolute;
+    top: -10px;
+    width: 10px;
+    height: 10px;
+    animation: confettiFall 3s ease-in forwards;
+  }
+
+  @keyframes confettiFall {
+    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+
+  .selected-gifts-list {
+    text-align: left;
+    margin: 1.5rem 0;
+    padding: 1rem 1.5rem;
+    background: var(--cream);
+    border-radius: 12px;
+  }
+
+  .selected-gifts-list p {
+    font-size: 0.85rem;
+    color: var(--text-light);
+    margin-bottom: 0.3rem;
+  }
+
+  .share-text {
+    font-size: 0.8rem;
+    color: var(--text-light);
+    margin-top: 1.5rem;
+    line-height: 1.6;
+  }
+
+  .info-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    justify-content: center;
+    margin-top: 0.5rem;
+    font-size: 0.9rem;
+    color: var(--text-light);
+  }
+
+  /* ========== RESPONSIVE ========== */
+  @media (max-width: 480px) {
+    .story-card, .final-card { padding: 2rem 1.5rem; }
+    .story-title { font-size: 1.5rem; }
+    .gifts-grid { grid-template-columns: repeat(2, 1fr); gap: 0.8rem; }
+    .room-btn { font-size: 0.7rem; padding: 0.5rem 0.7rem; }
+    .envelope { width: 280px; height: 190px; }
+    .avatar-circle { width: 130px; height: 130px; font-size: 3.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Particles background -->
+<div class="particles" id="particles"></div>
+
+<!-- ======== SCREEN 1: ENVELOPE ======== -->
+<div class="screen active" id="screen-envelope">
+  <div class="pre-envelope-text">
+    <h1>Você recebeu um convite especial</h1>
+    <p>Uma história de amor precisa de você...</p>
+  </div>
+  <div class="envelope-wrapper" onclick="openEnvelope()">
+    <div class="envelope" id="envelope">
+      <div class="envelope-flap"></div>
+      <div class="envelope-body"></div>
+      <div class="envelope-seal"><span>I&L</span></div>
+    </div>
+  </div>
+  <p class="envelope-hint">toque para abrir ✉️</p>
+</div>
+
+<!-- ======== SCREEN 2: INTRO ======== -->
+<div class="screen" id="screen-intro">
+  <div class="story-card">
+    <div class="story-subtitle">Era uma vez...</div>
+    <div class="story-title">Toda grande história de amor precisa de bons personagens</div>
+    <div class="story-text">
+      E esta história está apenas começando.<br>
+      Mas antes de continuar... você aceita fazer parte dela?
+    </div>
+    <button class="btn btn-primary" onclick="goTo('screen-isabelle')">
+      Quero fazer parte ❤️
+    </button>
+  </div>
+</div>
+
+<!-- ======== SCREEN 3: ISABELLE ======== -->
+<div class="screen" id="screen-isabelle">
+  <div class="story-card">
+    <div class="story-subtitle">Capítulo I</div>
+    <div class="avatar-circle">👩</div>
+    <div class="story-title">Esta é Isabelle</div>
+    <div class="story-text">
+      Ela tem o sorriso que ilumina qualquer cômodo — e o talento de transformar qualquer lugar em lar.
+    </div>
+    <button class="btn btn-gold" onclick="goTo('screen-leonardo')">
+      Continuar a história →
+    </button>
+  </div>
+</div>
+
+<!-- ======== SCREEN 4: LEONARDO ======== -->
+<div class="screen" id="screen-leonardo">
+  <div class="story-card">
+    <div class="story-subtitle">Capítulo II</div>
+    <div class="avatar-circle">👨</div>
+    <div class="story-title">Este é Leonardo</div>
+    <div class="story-text">
+      Ele tem o coração grande e os planos maiores ainda. Juntos, eles descobriram que a vida é melhor a dois.
+    </div>
+    <button class="btn btn-gold" onclick="goTo('screen-together')">
+      Continuar a história →
+    </button>
+  </div>
+</div>
+
+<!-- ======== SCREEN 5: TOGETHER ======== -->
+<div class="screen" id="screen-together">
+  <div class="story-card">
+    <div class="story-subtitle">Capítulo III</div>
+    <div class="avatar-couple">👩‍❤️‍👨</div>
+    <div class="story-title">Juntos, eles estão construindo um lar</div>
+    <div class="story-text">
+      E toda grande construção começa tijolo por tijolo...<br>
+      Que tal ajudar a mobiliar essa história?
+    </div>
+    <button class="btn btn-green" onclick="goTo('screen-house')">
+      Quero ajudar a construir 🏠
+    </button>
+  </div>
+</div>
+
+<!-- ======== SCREEN 6: HOUSE ======== -->
+<div class="screen" id="screen-house">
+  <div class="house-title">
+    <h2>O lar de Isabelle & Leonardo</h2>
+    <p>Escolha um cômodo para explorar</p>
+  </div>
+
+  <!-- Happiness Bar -->
+  <div class="happiness-container">
+    <div class="happiness-label">
+      <span>Felicidade do casal</span>
+    </div>
+    <div class="happiness-bar-outer">
+      <div class="happiness-bar-inner" id="happinessBar"></div>
+    </div>
+    <div class="happiness-faces">
+      <span>😊</span>
+      <span>😄</span>
+      <span>🥰</span>
+      <span>🤩</span>
+      <span>🥳</span>
+    </div>
+    <div class="couple-reaction" id="coupleReaction">😊</div>
+  </div>
+
+  <div class="house-scene">
+    <svg class="house-svg" viewBox="0 0 500 400" xmlns="http://www.w3.org/2000/svg">
+      <!-- Sky gradient -->
+      <defs>
+        <linearGradient id="sky" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" style="stop-color:#87CEEB"/>
+          <stop offset="100%" style="stop-color:#E0F0FF"/>
+        </linearGradient>
+        <linearGradient id="wallGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" style="stop-color:#FFF8F0"/>
+          <stop offset="100%" style="stop-color:#F5E6D3"/>
+        </linearGradient>
+        <linearGradient id="roofGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" style="stop-color:#D4728A"/>
+          <stop offset="100%" style="stop-color:#B85670"/>
+        </linearGradient>
+      </defs>
+      
+      <!-- Background -->
+      <rect width="500" height="400" fill="url(#sky)" rx="16"/>
+      
+      <!-- Ground -->
+      <ellipse cx="250" cy="380" rx="240" ry="30" fill="#7CB890" opacity="0.5"/>
+      <rect x="10" y="370" width="480" height="30" fill="#7CB890" rx="8"/>
+      
+      <!-- House body -->
+      <rect x="80" y="170" width="340" height="200" fill="url(#wallGrad)" rx="4" stroke="#D4A574" stroke-width="2"/>
+      
+      <!-- Roof -->
+      <polygon points="60,175 250,60 440,175" fill="url(#roofGrad)" stroke="#B85670" stroke-width="2"/>
+      
+      <!-- Chimney -->
+      <rect x="350" y="80" width="35" height="70" fill="#D4A574" rx="3"/>
+      <rect x="345" y="75" width="45" height="12" fill="#B8875A" rx="3"/>
+      
+      <!-- Smoke -->
+      <circle cx="367" cy="60" r="8" fill="white" opacity="0.5">
+        <animate attributeName="cy" values="60;40;20" dur="3s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0.5;0.3;0" dur="3s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="375" cy="50" r="6" fill="white" opacity="0.4">
+        <animate attributeName="cy" values="50;30;10" dur="3.5s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0.4;0.2;0" dur="3.5s" repeatCount="indefinite"/>
+      </circle>
+      
+      <!-- Door -->
+      <rect x="220" y="270" width="60" height="100" fill="#B8875A" rx="30 30 0 0"/>
+      <circle cx="268" cy="325" r="4" fill="#D4A574"/>
+      
+      <!-- Windows -->
+      <rect x="120" y="210" width="60" height="50" fill="#87CEEB" rx="4" stroke="#D4A574" stroke-width="2"/>
+      <line x1="150" y1="210" x2="150" y2="260" stroke="#D4A574" stroke-width="1.5"/>
+      <line x1="120" y1="235" x2="180" y2="235" stroke="#D4A574" stroke-width="1.5"/>
+      
+      <rect x="320" y="210" width="60" height="50" fill="#87CEEB" rx="4" stroke="#D4A574" stroke-width="2"/>
+      <line x1="350" y1="210" x2="350" y2="260" stroke="#D4A574" stroke-width="1.5"/>
+      <line x1="320" y1="235" x2="380" y2="235" stroke="#D4A574" stroke-width="1.5"/>
+      
+      <!-- Heart on door -->
+      <text x="250" y="310" text-anchor="middle" font-size="18" fill="#E8A0B4">♥</text>
+      
+      <!-- Flowers -->
+      <circle cx="100" cy="365" r="6" fill="#E8A0B4"/>
+      <circle cx="115" cy="362" r="5" fill="#D4A574"/>
+      <circle cx="385" cy="365" r="6" fill="#E8A0B4"/>
+      <circle cx="400" cy="362" r="5" fill="#D4A574"/>
+      <rect x="97" y="365" width="3" height="12" fill="#5A9A70"/>
+      <rect x="112" y="362" width="3" height="15" fill="#5A9A70"/>
+      <rect x="382" y="365" width="3" height="12" fill="#5A9A70"/>
+      <rect x="397" y="362" width="3" height="15" fill="#5A9A70"/>
+    </svg>
+
+    <!-- Room buttons overlaid on house -->
+    <button class="room-btn room-kitchen" onclick="openRoom('kitchen')">
+      <span class="room-icon">🍳</span> Cozinha
+    </button>
+    <button class="room-btn room-bedroom" onclick="openRoom('bedroom')">
+      <span class="room-icon">🛏️</span> Quarto
+    </button>
+    <button class="room-btn room-bathroom" onclick="openRoom('bathroom')">
+      <span class="room-icon">🚿</span> Banheiro
+    </button>
+    <button class="room-btn room-living" onclick="openRoom('living')">
+      <span class="room-icon">🛋️</span> Sala
+    </button>
+    <button class="room-btn room-laundry" onclick="openRoom('laundry')">
+      <span class="room-icon">👕</span> Lavanderia
+    </button>
+  </div>
+</div>
+
+<!-- ======== SCREEN 7: GIFTS (dynamic) ======== -->
+<div class="screen" id="screen-gifts">
+  <div class="gifts-screen">
+    <div class="gifts-header">
+      <h2 id="roomTitle"></h2>
+      <p>Toque nos itens que deseja presentear</p>
+    </div>
+    <div class="gifts-grid" id="giftsGrid"></div>
+    <div class="gifts-footer">
+      <button class="btn btn-green" onclick="confirmGifts()" id="confirmBtn" style="display:none;">
+        Presentear com carinho 🎁
+      </button>
+      <br>
+      <button class="back-btn" onclick="goTo('screen-house')">← Voltar para a casa</button>
+    </div>
+  </div>
+</div>
+
+<!-- ======== SCREEN 8: FINAL ======== -->
+<div class="screen" id="screen-final">
+  <div class="confetti-container" id="confettiContainer"></div>
+  <div class="final-card">
+    <div class="story-subtitle">Felizes para sempre...</div>
+    <div style="font-size:3rem; margin: 1rem 0;">🏡💕</div>
+    <div class="story-title">Obrigado por fazer parte da nossa história!</div>
+    <div class="story-text" id="thankYouText">
+      Cada presente é um tijolo no lar que estamos construindo juntos.
+    </div>
+    <div class="selected-gifts-list" id="selectedGiftsList"></div>
+    <div class="info-row">📅 Data: <strong>[definir data]</strong></div>
+    <div class="info-row">📍 Local: <strong>[definir local]</strong></div>
+    <div class="info-row">⏰ Horário: <strong>[definir horário]</strong></div>
+    <div class="share-text">
+      Confirme sua presença pelo WhatsApp<br>
+      <a href="https://wa.me/55XXXXXXXXXXX" class="btn btn-green" style="margin-top:0.8rem; font-size:0.85rem; padding:0.7rem 1.5rem;">
+        Confirmar no WhatsApp 💬
+      </a>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ===== STATE =====
+  let happiness = 5;
+  const maxHappiness = 100;
+  const allSelectedGifts = [];
+  let currentRoom = '';
+
+  // ===== ROOMS & GIFTS DATA =====
+  const rooms = {
+    kitchen: {
+      title: '🍳 Cozinha',
+      gifts: [
+        { icon: '🍳', name: 'Frigideira' },
+        { icon: '🫕', name: 'Jogo de Panelas' },
+        { icon: '🍽️', name: 'Jogo de Pratos' },
+        { icon: '🥄', name: 'Talheres' },
+        { icon: '🧊', name: 'Forma de Gelo' },
+        { icon: '☕', name: 'Cafeteira' },
+        { icon: '🔪', name: 'Jogo de Facas' },
+        { icon: '🥣', name: 'Tigelas' },
+        { icon: '🧂', name: 'Porta-Temperos' },
+        { icon: '🫖', name: 'Chaleira' },
+        { icon: '🍰', name: 'Forma de Bolo' },
+        { icon: '🥤', name: 'Jogo de Copos' },
+      ]
+    },
+    bedroom: {
+      title: '🛏️ Quarto',
+      gifts: [
+        { icon: '🛏️', name: 'Jogo de Cama' },
+        { icon: '🛌', name: 'Travesseiros' },
+        { icon: '🪞', name: 'Espelho' },
+        { icon: '💡', name: 'Abajur' },
+        { icon: '🧸', name: 'Almofadas' },
+        { icon: '📦', name: 'Organizador' },
+        { icon: '🕰️', name: 'Relógio de Parede' },
+        { icon: '🖼️', name: 'Porta-Retrato' },
+      ]
+    },
+    bathroom: {
+      title: '🚿 Banheiro',
+      gifts: [
+        { icon: '🚿', name: 'Ducha' },
+        { icon: '🧴', name: 'Dispenser' },
+        { icon: '🪥', name: 'Porta-Escovas' },
+        { icon: '🧺', name: 'Cesto de Roupa' },
+        { icon: '🪣', name: 'Lixeira' },
+        { icon: '🛁', name: 'Kit Toalhas' },
+        { icon: '🪞', name: 'Espelho Banheiro' },
+        { icon: '🧼', name: 'Saboneteira' },
+      ]
+    },
+    living: {
+      title: '🛋️ Sala',
+      gifts: [
+        { icon: '🛋️', name: 'Almofadas Decorativas' },
+        { icon: '🕯️', name: 'Velas Decorativas' },
+        { icon: '🌱', name: 'Vaso de Planta' },
+        { icon: '📺', name: 'Suporte p/ TV' },
+        { icon: '🎨', name: 'Quadro Decorativo' },
+        { icon: '🗑️', name: 'Lixeira' },
+        { icon: '💡', name: 'Luminária' },
+        { icon: '📚', name: 'Organizador de Livros' },
+      ]
+    },
+    laundry: {
+      title: '👕 Lavanderia',
+      gifts: [
+        { icon: '🧺', name: 'Cesto Organizador' },
+        { icon: '🫧', name: 'Tábua de Passar' },
+        { icon: '👕', name: 'Cabides' },
+        { icon: '🧹', name: 'Kit Limpeza' },
+        { icon: '🪣', name: 'Balde' },
+        { icon: '🧤', name: 'Luvas de Limpeza' },
+      ]
+    }
+  };
+
+  // ===== PARTICLES =====
+  function createParticles() {
+    const container = document.getElementById('particles');
+    const colors = ['#E8A0B4', '#D4A574', '#7CB890', '#E8C9A0'];
+    for (let i = 0; i < 20; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.style.left = Math.random() * 100 + '%';
+      p.style.width = p.style.height = (4 + Math.random() * 8) + 'px';
+      p.style.background = colors[Math.floor(Math.random() * colors.length)];
+      p.style.animationDelay = Math.random() * 6 + 's';
+      p.style.animationDuration = (4 + Math.random() * 4) + 's';
+      container.appendChild(p);
+    }
+  }
+  createParticles();
+
+  // ===== NAVIGATION =====
+  function goTo(screenId) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    const target = document.getElementById(screenId);
+    target.classList.add('active');
+    target.style.animation = 'none';
+    target.offsetHeight; // reflow
+    target.style.animation = 'fadeInScreen 0.8s ease-out';
+  }
+
+  // ===== ENVELOPE =====
+  function openEnvelope() {
+    const env = document.getElementById('envelope');
+    if (env.classList.contains('opening')) return;
+    env.classList.add('opening');
+    setTimeout(() => goTo('screen-intro'), 1200);
+  }
+
+  // ===== ROOM / GIFTS =====
+  function openRoom(roomKey) {
+    currentRoom = roomKey;
+    const room = rooms[roomKey];
+    document.getElementById('roomTitle').textContent = room.title;
+    
+    const grid = document.getElementById('giftsGrid');
+    grid.innerHTML = '';
+    
+    room.gifts.forEach((gift, i) => {
+      const alreadySelected = allSelectedGifts.some(g => g.name === gift.name && g.room === roomKey);
+      const card = document.createElement('div');
+      card.className = 'gift-card' + (alreadySelected ? ' selected' : '');
+      card.innerHTML = `<span class="gift-icon">${gift.icon}</span><span class="gift-name">${gift.name}</span>`;
+      card.onclick = () => toggleGift(card, gift, roomKey);
+      grid.appendChild(card);
+    });
+
+    updateConfirmBtn();
+    goTo('screen-gifts');
+  }
+
+  function toggleGift(card, gift, roomKey) {
+    card.classList.toggle('selected');
+    const idx = allSelectedGifts.findIndex(g => g.name === gift.name && g.room === roomKey);
+    if (idx > -1) {
+      allSelectedGifts.splice(idx, 1);
+      updateHappiness(-5);
+    } else {
+      allSelectedGifts.push({ ...gift, room: roomKey });
+      updateHappiness(8);
+    }
+    updateConfirmBtn();
+  }
+
+  function updateConfirmBtn() {
+    const btn = document.getElementById('confirmBtn');
+    const hasAny = document.querySelector('.gift-card.selected');
+    btn.style.display = hasAny ? 'inline-flex' : 'none';
+  }
+
+  function confirmGifts() {
+    goTo('screen-house');
+    updateHappinessBar();
+  }
+
+  // ===== HAPPINESS =====
+  function updateHappiness(delta) {
+    happiness = Math.max(5, Math.min(maxHappiness, happiness + delta));
+    updateHappinessBar();
+  }
+
+  function updateHappinessBar() {
+    const bar = document.getElementById('happinessBar');
+    bar.style.width = happiness + '%';
+    
+    const reaction = document.getElementById('coupleReaction');
+    let emoji = '😊';
+    if (happiness >= 80) emoji = '🥳';
+    else if (happiness >= 60) emoji = '🤩';
+    else if (happiness >= 40) emoji = '🥰';
+    else if (happiness >= 20) emoji = '😄';
+    
+    if (reaction.textContent !== emoji) {
+      reaction.textContent = emoji;
+      reaction.classList.add('celebrating');
+      setTimeout(() => reaction.classList.remove('celebrating'), 600);
+    }
+  }
+
+  // ===== FINAL SCREEN =====
+  function goToFinal() {
+    const list = document.getElementById('selectedGiftsList');
+    if (allSelectedGifts.length === 0) {
+      list.innerHTML = '<p style="text-align:center; font-style:italic;">Sua presença já é o maior presente! 💛</p>';
+    } else {
+      list.innerHTML = '<p style="font-weight:600; margin-bottom:0.5rem; color: var(--text);">Você escolheu presentear:</p>' +
+        allSelectedGifts.map(g => `<p>${g.icon} ${g.name}</p>`).join('');
+    }
+    goTo('screen-final');
+    launchConfetti();
+  }
+
+  // Add "Confirmar presentes" button to house screen
+  function addFinalButton() {
+    const houseScreen = document.getElementById('screen-house');
+    if (!document.getElementById('goFinalBtn')) {
+      const btn = document.createElement('button');
+      btn.id = 'goFinalBtn';
+      btn.className = 'btn btn-primary';
+      btn.style.marginTop = '1.5rem';
+      btn.innerHTML = 'Finalizar e confirmar presença 🎉';
+      btn.onclick = goToFinal;
+      houseScreen.appendChild(btn);
+    }
+  }
+  // Create the finalize button on load
+  setTimeout(addFinalButton, 100);
+
+  // ===== CONFETTI =====
+  function launchConfetti() {
+    const container = document.getElementById('confettiContainer');
+    container.innerHTML = '';
+    const colors = ['#E8A0B4', '#D4A574', '#7CB890', '#E8C9A0', '#D4728A', '#B8875A'];
+    for (let i = 0; i < 60; i++) {
+      const c = document.createElement('div');
+      c.className = 'confetti';
+      c.style.left = Math.random() * 100 + '%';
+      c.style.background = colors[Math.floor(Math.random() * colors.length)];
+      c.style.width = (6 + Math.random() * 8) + 'px';
+      c.style.height = (6 + Math.random() * 8) + 'px';
+      c.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+      c.style.animationDelay = Math.random() * 2 + 's';
+      c.style.animationDuration = (2 + Math.random() * 2) + 's';
+      container.appendChild(c);
+    }
+  }
+</script>
+
+</body>
+</html>
